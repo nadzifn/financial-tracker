@@ -1127,6 +1127,15 @@
 
     let currentUser = null;
 
+    // State Utama — deklarasi di sini agar tersedia saat auth callback dipanggil
+    let transactions = [];
+    let initialBalances = { tabungan: 0, uang_darurat: 0 };
+    let savingsGoals = [];
+    let currentViewMode = 'monthly';
+    let currentChartMode = 'expenses';
+    let selectedYear = new Date().getFullYear();
+    let selectedMonth = new Date().getMonth();
+
     // ============================================================
     // AUTH HELPERS
     // ============================================================
@@ -1214,14 +1223,13 @@
       }
     });
 
-    // State Utama
-    let transactions = [];
-    let initialBalances = { tabungan: 0, uang_darurat: 0 };
-    let savingsGoals = []; // Data Target Pembelian Impian
-    let currentViewMode = 'monthly'; // 'monthly' | 'yearly'
-    let currentChartMode = 'expenses'; // 'expenses' | 'cashflow' | 'both'
-    let selectedYear = new Date().getFullYear();
-    let selectedMonth = new Date().getMonth();
+    // Fallback: jika onAuthStateChange tidak terpanggil dalam 5 detik, tampilkan login
+    setTimeout(() => {
+      const overlay = document.getElementById('loadingOverlay');
+      if (overlay && !overlay.classList.contains('hidden')) {
+        showAuthOverlay();
+      }
+    }, 5000);
 
     // Inisialisasi Aplikasi — dijalankan oleh onAuthStateChange setelah login
     window.addEventListener('DOMContentLoaded', () => {
