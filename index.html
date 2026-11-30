@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nadzif Finance Tracker - Pengatur Keuangan & Target Tabungan</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-  <!-- Supabase SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-main: #1A1A2E;
@@ -53,75 +51,8 @@
 </head>
 <body class="p-3 sm:p-6 custom-scrollbar">
 
-  <!-- ============================================================ -->
-  <!-- AUTH OVERLAY — Tampil saat belum login                       -->
-  <!-- ============================================================ -->
-  <div id="authOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1A2E] hidden">
-    <div class="bg-[#16213E] border border-[#272B45] rounded-2xl p-8 w-full max-w-sm shadow-2xl space-y-6">
-      <!-- Logo -->
-      <div class="text-center space-y-2">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-[#4ECDC4] to-[#FF6B6B] flex items-center justify-center text-3xl shadow-lg">💰</div>
-        <h1 class="text-xl font-bold text-[#F7FFF7]">Nadzif Finance Tracker</h1>
-        <p class="text-xs text-[#9EABB8]">Masuk untuk mengakses data keuanganmu</p>
-      </div>
-
-      <!-- Error message -->
-      <div id="authError" class="hidden text-xs text-[#FF6B6B] bg-[#FF6B6B]/10 border border-[#FF6B6B]/30 rounded-xl px-4 py-2.5 text-center"></div>
-
-      <!-- AUTH TABS -->
-      <div class="flex bg-[#121324] rounded-xl p-1 border border-[#272B45] text-xs font-semibold">
-        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 py-1.5 rounded-lg bg-[#4ECDC4] text-[#1A1A2E] font-bold transition">Masuk</button>
-        <button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="flex-1 py-1.5 rounded-lg text-[#9EABB8] hover:text-[#F7FFF7] transition">Daftar</button>
-      </div>
-
-      <!-- LOGIN FORM -->
-      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs text-[#9EABB8] mb-1.5">Email</label>
-          <input type="email" id="loginEmail" required placeholder="email@kamu.com"
-            class="w-full bg-[#121324] border border-[#272B45] text-[#F7FFF7] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#4ECDC4] placeholder-[#9EABB8]/50">
-        </div>
-        <div>
-          <label class="block text-xs text-[#9EABB8] mb-1.5">Password</label>
-          <input type="password" id="loginPassword" required placeholder="••••••••" minlength="6"
-            class="w-full bg-[#121324] border border-[#272B45] text-[#F7FFF7] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#4ECDC4] placeholder-[#9EABB8]/50">
-        </div>
-        <button type="submit" id="loginBtn"
-          class="w-full py-2.5 bg-gradient-to-r from-[#4ECDC4] to-[#3dbfb6] text-[#1A1A2E] font-bold rounded-xl text-sm hover:brightness-105 transition shadow-md">
-          Masuk
-        </button>
-      </form>
-
-      <!-- REGISTER FORM -->
-      <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4 hidden">
-        <div>
-          <label class="block text-xs text-[#9EABB8] mb-1.5">Email</label>
-          <input type="email" id="regEmail" required placeholder="email@kamu.com"
-            class="w-full bg-[#121324] border border-[#272B45] text-[#F7FFF7] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#4ECDC4] placeholder-[#9EABB8]/50">
-        </div>
-        <div>
-          <label class="block text-xs text-[#9EABB8] mb-1.5">Password <span class="text-[#9EABB8]/70">(min 6 karakter)</span></label>
-          <input type="password" id="regPassword" required placeholder="••••••••" minlength="6"
-            class="w-full bg-[#121324] border border-[#272B45] text-[#F7FFF7] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#4ECDC4] placeholder-[#9EABB8]/50">
-        </div>
-        <button type="submit" id="registerBtn"
-          class="w-full py-2.5 bg-gradient-to-r from-[#4ECDC4] to-[#3dbfb6] text-[#1A1A2E] font-bold rounded-xl text-sm hover:brightness-105 transition shadow-md">
-          Buat Akun
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Loading overlay -->
-  <div id="loadingOverlay" class="fixed inset-0 z-40 flex items-center justify-center bg-[#1A1A2E]">
-    <div class="text-center space-y-4">
-      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-[#4ECDC4] to-[#FF6B6B] flex items-center justify-center text-3xl shadow-lg animate-pulse">💰</div>
-      <p class="text-sm text-[#9EABB8]">Memuat data keuangan...</p>
-    </div>
-  </div>
-
   <!-- Main Container -->
-  <div id="mainApp" class="max-w-7xl mx-auto space-y-6 hidden">
+  <div class="max-w-7xl mx-auto space-y-6">
 
     <!-- Top Navigation & Header -->
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[var(--card-bg)] border border-[var(--card-border)] rounded-2xl p-5 shadow-xl">
@@ -140,12 +71,6 @@
 
       <!-- Period Filter & Actions -->
       <div class="flex flex-wrap items-center gap-2.5">
-        <!-- User info & logout -->
-        <div class="flex items-center gap-2 text-xs text-[#9EABB8] bg-[#121324] border border-[#272B45] rounded-xl px-3 py-1.5">
-          <span>👤</span>
-          <span id="userEmailBadge" class="max-w-[120px] truncate"></span>
-          <button onclick="handleLogout()" class="ml-1 text-[#FF6B6B] hover:text-[#ff4f4f] font-semibold transition" title="Keluar">Keluar</button>
-        </div>
         <!-- View Mode: Bulanan / Tahunan -->
         <div class="inline-flex p-1 bg-[#121324] rounded-xl border border-[var(--card-border)] text-xs font-semibold">
           <button id="viewMonthlyBtn" onclick="setViewMode('monthly')" class="px-3 py-1.5 rounded-lg transition-all duration-200 bg-[#4ECDC4] text-[#1A1A2E] shadow-sm font-bold">
@@ -1118,14 +1043,9 @@
       tabungan: { label: 'Tabungan & Investasi', type: 'saving', icon: '🏦', color: '#2A9D8F' }
     };
 
-    // ============================================================
-    // SUPABASE INIT
-    // ============================================================
-    const SUPABASE_URL = 'https://aoyhvmbbktiwvypoaxjb.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_YfIMvXHtvWck1NJIV-LaiA_D9woMdIm';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    let currentUser = null;
+    const STORAGE_KEY = 'nadzif_finance_transactions_v1';
+    const STORAGE_KEY_INITIAL_BALANCES = 'nadzif_finance_initial_balances_v1';
+    const STORAGE_KEY_SAVINGS_GOALS = 'nadzif_finance_savings_goals_v1';
 
     // State Utama — deklarasi di sini agar tersedia saat auth callback dipanggil
     let transactions = [];
@@ -1136,104 +1056,17 @@
     let selectedYear = new Date().getFullYear();
     let selectedMonth = new Date().getMonth();
 
-    // ============================================================
-    // AUTH HELPERS
-    // ============================================================
-    function switchAuthTab(tab) {
-      const isLogin = tab === 'login';
-      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
-      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
-      document.getElementById('tabLoginBtn').className = `flex-1 py-1.5 rounded-lg transition font-bold ${isLogin ? 'bg-[#4ECDC4] text-[#1A1A2E]' : 'text-[#9EABB8] hover:text-[#F7FFF7]'}`;
-      document.getElementById('tabRegisterBtn').className = `flex-1 py-1.5 rounded-lg transition font-bold ${!isLogin ? 'bg-[#4ECDC4] text-[#1A1A2E]' : 'text-[#9EABB8] hover:text-[#F7FFF7]'}`;
-      setAuthError('');
-    }
-
-    function setAuthError(msg) {
-      const el = document.getElementById('authError');
-      if (msg) { el.textContent = msg; el.classList.remove('hidden'); }
-      else { el.classList.add('hidden'); }
-    }
-
-    async function handleLogin(e) {
-      e.preventDefault();
-      const btn = document.getElementById('loginBtn');
-      btn.textContent = 'Memproses...'; btn.disabled = true;
-      setAuthError('');
-      const email = document.getElementById('loginEmail').value;
-      const password = document.getElementById('loginPassword').value;
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) { setAuthError('Login gagal: ' + error.message); btn.textContent = 'Masuk'; btn.disabled = false; }
-    }
-
-    async function handleRegister(e) {
-      e.preventDefault();
-      const btn = document.getElementById('registerBtn');
-      btn.textContent = 'Memproses...'; btn.disabled = true;
-      setAuthError('');
-      const email = document.getElementById('regEmail').value;
-      const password = document.getElementById('regPassword').value;
-      const { error } = await supabase.auth.signUp({ email, password });
-      if (error) { setAuthError('Daftar gagal: ' + error.message); btn.textContent = 'Buat Akun'; btn.disabled = false; }
-      else { setAuthError(''); alert('Akun berhasil dibuat! Silakan cek email untuk verifikasi, lalu login.'); switchAuthTab('login'); btn.textContent = 'Buat Akun'; btn.disabled = false; }
-    }
-
-    async function handleLogout() {
-      if (!confirm('Keluar dari akun?')) return;
-      await supabase.auth.signOut();
-    }
-
-    function showAuthOverlay() {
-      document.getElementById('authOverlay').classList.remove('hidden');
-      document.getElementById('loadingOverlay').classList.add('hidden');
-      document.getElementById('mainApp')?.classList.add('hidden');
-    }
-
-    async function showMainApp(user) {
-      currentUser = user;
-      document.getElementById('authOverlay').classList.add('hidden');
-      document.getElementById('loadingOverlay').classList.remove('hidden');
-      document.getElementById('userEmailBadge').textContent = user.email;
-
-      // Load data dari Supabase
-      await loadInitialBalances();
-      await loadSavingsGoals();
-      await loadTransactions();
+    // Inisialisasi Aplikasi
+    window.addEventListener('DOMContentLoaded', () => {
+      initYearSelect();
+      loadInitialBalances();
+      loadSavingsGoals();
+      loadTransactions();
       checkAndAutoSyncSavings();
       onTypeToggle('expense');
       populateCategoryFilters();
       populateGoalDropdownInTxModal();
       renderApp();
-
-      document.getElementById('loadingOverlay').classList.add('hidden');
-      document.getElementById('mainApp')?.classList.remove('hidden');
-    }
-
-    // ============================================================
-    // AUTH STATE LISTENER — titik masuk utama aplikasi
-    // ============================================================
-    supabase.auth.onAuthStateChange(async (event, session) => {
-      if (session?.user) {
-        await showMainApp(session.user);
-      } else {
-        currentUser = null;
-        transactions = [];
-        initialBalances = { tabungan: 0, uang_darurat: 0 };
-        savingsGoals = [];
-        showAuthOverlay();
-      }
-    });
-
-    // Fallback: jika onAuthStateChange tidak terpanggil dalam 5 detik, tampilkan login
-    setTimeout(() => {
-      const overlay = document.getElementById('loadingOverlay');
-      if (overlay && !overlay.classList.contains('hidden')) {
-        showAuthOverlay();
-      }
-    }, 5000);
-
-    // Inisialisasi Aplikasi — dijalankan oleh onAuthStateChange setelah login
-    window.addEventListener('DOMContentLoaded', () => {
-      initYearSelect();
     });
 
     function getSelectedPeriodDefaultDate() {
@@ -1435,16 +1268,11 @@
     }
 
     // --- Manajemen Saldo Awal Simpanan ---
-    async function loadInitialBalances() {
-      if (!currentUser) return;
+    function loadInitialBalances() {
       try {
-        const { data, error } = await supabase
-          .from('initial_balances')
-          .select('tabungan, uang_darurat')
-          .eq('user_id', currentUser.id)
-          .single();
-        if (data) {
-          initialBalances = { tabungan: parseFloat(data.tabungan) || 0, uang_darurat: parseFloat(data.uang_darurat) || 0 };
+        const raw = localStorage.getItem(STORAGE_KEY_INITIAL_BALANCES);
+        if (raw) {
+          initialBalances = JSON.parse(raw);
         } else {
           initialBalances = { tabungan: 0, uang_darurat: 0 };
         }
@@ -1453,14 +1281,8 @@
       }
     }
 
-    async function saveInitialBalancesToStorage() {
-      if (!currentUser) return;
-      await supabase.from('initial_balances').upsert({
-        user_id: currentUser.id,
-        tabungan: initialBalances.tabungan || 0,
-        uang_darurat: initialBalances.uang_darurat || 0,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'user_id' });
+    function saveInitialBalancesToStorage() {
+      localStorage.setItem(STORAGE_KEY_INITIAL_BALANCES, JSON.stringify(initialBalances));
     }
 
     function openInitialBalanceModal() {
@@ -1612,53 +1434,28 @@
     // --- FITUR TARGET PEMBELIAN DENGAN TABUNGAN (WISHLIST GOALS) LOGIC ---
     // =========================================================================
     function loadSavingsGoals() {
-      if (!currentUser) return;
-      return supabase
-        .from('savings_goals')
-        .select('*')
-        .eq('user_id', currentUser.id)
-        .order('created_at', { ascending: true })
-        .then(({ data, error }) => {
-          if (error) { savingsGoals = []; return; }
-          savingsGoals = (data || []).map(g => ({
-            id: g.id,
-            title: g.title,
-            icon: g.icon,
-            category: g.category,
-            targetAmount: parseFloat(g.target_amount),
-            allocatedAmount: parseFloat(g.allocated_amount),
-            targetDate: g.target_date,
-            notes: g.notes,
-            status: g.status,
-            completedDate: g.completed_date
-          }));
-        });
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SAVINGS_GOALS);
+        if (raw) {
+          savingsGoals = JSON.parse(raw);
+        } else {
+          savingsGoals = [];
+        }
+      } catch (e) {
+        savingsGoals = [];
+      }
     }
 
-    async function saveSavingsGoalsToStorage() {
-      // Tidak diperlukan — setiap goal disimpan satu per satu via upsertGoal()
+    function saveSavingsGoalsToStorage() {
+      localStorage.setItem(STORAGE_KEY_SAVINGS_GOALS, JSON.stringify(savingsGoals));
     }
 
     async function upsertGoal(g) {
-      if (!currentUser) return;
-      await supabase.from('savings_goals').upsert({
-        id: g.id,
-        user_id: currentUser.id,
-        title: g.title,
-        icon: g.icon || '🎯',
-        category: g.category || 'lainnya',
-        target_amount: g.targetAmount,
-        allocated_amount: g.allocatedAmount || 0,
-        target_date: g.targetDate || null,
-        notes: g.notes || '',
-        status: g.status || 'in_progress',
-        completed_date: g.completedDate || null
-      }, { onConflict: 'id' });
+      // localStorage mode — tidak digunakan
     }
 
     async function deleteGoalFromDB(id) {
-      if (!currentUser) return;
-      await supabase.from('savings_goals').delete().eq('id', id).eq('user_id', currentUser.id);
+      // localStorage mode — tidak digunakan
     }
 
     function selectGoalIcon(icon) {
@@ -2084,55 +1881,30 @@
     }
 
     // --- Transaksi CRUD & Storage ---
-    async function loadTransactions() {
-      if (!currentUser) return;
+    function loadTransactions() {
       try {
-        const { data, error } = await supabase
-          .from('transactions')
-          .select('*')
-          .eq('user_id', currentUser.id)
-          .order('date', { ascending: false });
-        if (error) throw error;
-        transactions = (data || []).map(t => ({
-          id: t.id,
-          type: t.type,
-          action: t.action,
-          date: t.date,
-          category: t.category,
-          amount: parseFloat(t.amount),
-          notes: t.notes,
-          goalId: t.goal_id,
-          goalTitle: t.goal_title
-        }));
+        const data = localStorage.getItem(STORAGE_KEY);
+        if (data) {
+          transactions = JSON.parse(data);
+        } else {
+          loadSampleData(false);
+        }
       } catch (e) {
-        console.error('Error loading transactions', e);
+        console.error('Error loading data', e);
         transactions = [];
       }
     }
 
-    async function saveTransactionsToStorage() {
-      // Tidak dipakai langsung — gunakan upsertTransaction / deleteTransactionFromDB
+    function saveTransactionsToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
     }
 
     async function upsertTransaction(tx) {
-      if (!currentUser) return;
-      await supabase.from('transactions').upsert({
-        id: tx.id,
-        user_id: currentUser.id,
-        type: tx.type,
-        action: tx.action || 'deposit',
-        date: tx.date,
-        category: tx.category,
-        amount: tx.amount,
-        notes: tx.notes || '',
-        goal_id: tx.goalId || null,
-        goal_title: tx.goalTitle || null
-      }, { onConflict: 'id' });
+      // localStorage mode — tidak digunakan
     }
 
     async function deleteTransactionFromDB(id) {
-      if (!currentUser) return;
-      await supabase.from('transactions').delete().eq('id', id).eq('user_id', currentUser.id);
+      // localStorage mode — tidak digunakan
     }
 
     function saveTransaction(e) {
